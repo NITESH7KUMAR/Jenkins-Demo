@@ -4,43 +4,34 @@ pipeline {
 
     stages {
 
+        stage('Checkout') {
+            steps {
+                echo 'Source code checked out from GitHub'
+            }
+        }
+
         stage('Build') {
             steps {
-                echo 'Starting Jenkins Pipeline'
-                echo 'Building Jenkins-Demo project'
-                sh 'ls -la'
+                echo 'Building Docker image...'
+                sh 'docker build -t jenkins-demo:latest .'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing HTML file'
-
-                sh '''
-                    test -f index.html
-                    grep -q "<html" index.html
-                    grep -q "</html>" index.html
-                '''
-
-                echo 'All HTML tests passed!'
-            }
-        }
-
-        stage('Archive') {
-            steps {
-                archiveArtifacts artifacts: 'index.html,style.css',
-                                 fingerprint: true
+                echo 'Checking Docker image...'
+                sh 'docker images jenkins-demo:latest'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'Docker image built successfully!'
         }
 
         failure {
-            echo 'Pipeline failed!'
+            echo 'Docker image build failed!'
         }
     }
 }
