@@ -4,12 +4,6 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                echo 'Source code checked out from GitHub'
-            }
-        }
-
         stage('Build') {
             steps {
                 echo 'Building Docker image...'
@@ -20,18 +14,40 @@ pipeline {
         stage('Test') {
             steps {
                 echo 'Checking Docker image...'
-                sh 'docker images jenkins-demo:latest'
+                sh 'docker image inspect jenkins-demo:latest'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying website...'
+
+                sh '''
+                    docker rm -f jenkins-demo-container || true
+
+                    docker run -d \
+                        --name jenkins-demo-container \
+                        -p 8081:80 \
+                        jenkins-demo:latest
+                '''
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                echo 'Checking deployed container...'
+                sh 'docker ps --filter name=jenkins-demo-container'
             }
         }
     }
 
     post {
         success {
-            echo 'Docker image built successfully!'
+            echo 'Deployment completed successfully!'
         }
 
         failure {
-            echo 'Docker image build failed!'
+            echo 'Deployment failed!'
         }
     }
 }
